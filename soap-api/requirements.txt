@@ -1,0 +1,5 @@
+spyne
+sqlalchemy
+mysql-connector-python
+lxml
+werkzeug
