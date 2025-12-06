@@ -8,8 +8,11 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+import java.time.LocalDate;
+
 @RestController
 @RequestMapping("/api/cursos")
+@CrossOrigin(origins = "*")
 public class CursoController {
 
     @Autowired
@@ -18,6 +21,16 @@ public class CursoController {
     @GetMapping
     public List<Curso> getAllCursos() {
         return cursoService.getAllCursos();
+    }
+
+    @GetMapping("/search")
+    public List<Curso> searchCursos(@RequestParam(required = false) String nombre,
+            @RequestParam(required = false) String fecha) {
+        LocalDate fechaInicio = null;
+        if (fecha != null && !fecha.isEmpty()) {
+            fechaInicio = LocalDate.parse(fecha);
+        }
+        return cursoService.searchCursos(nombre, fechaInicio);
     }
 
     @GetMapping("/{id}")

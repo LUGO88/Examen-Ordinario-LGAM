@@ -72,6 +72,41 @@ class AlumnoService(ServiceBase):
         finally:
             db.close()
 
+
+    @rpc(Iterable(Unicode), _returns=Unicode)
+    def delete_alumnos(ctx, matriculas):
+        """
+        Elimina una lista de alumnos por matrícula.
+        """
+        print(f"DEBUG: delete_alumnos called")
+        db = SessionLocal()
+        resultados = []
+        try:
+            # Spyne might pass a generator, convert to list to debug
+            lista_matriculas = list(matriculas)
+            print(f"DEBUG: Matriculas recibidas: {lista_matriculas}")
+            
+            for mat in lista_matriculas:
+                print(f"DEBUG: Procesando matricula: '{mat}'")
+                alumno = db.query(Alumno).filter(Alumno.matricula == mat).first()
+                if alumno:
+                    db.delete(alumno)
+                    resultados.append(f"Eliminado: {mat}")
+                    print(f"DEBUG: Eliminado {mat}")
+                else:
+                    resultados.append(f"No encontrado: {mat}")
+                    print(f"DEBUG: No encontrado {mat}")
+            
+            db.commit()
+            print("DEBUG: Commit exitoso")
+            return ", ".join(resultados)
+        except Exception as e:
+            db.rollback()
+            print(f"DEBUG: Error: {e}")
+            return f"Error eliminando alumnos: {str(e)}"
+        finally:
+            db.close()
+
 application = Application(
     [AlumnoService],
     tns='spyne.examples.hello.soap',
@@ -79,7 +114,27 @@ application = Application(
     out_protocol=Soap11()
 )
 
+class CORSMiddleware(object):
+    def __init__(self, app):
+        self.app = app
+
+    def __call__(self, environ, start_response):
+        if environ.get('REQUEST_METHOD') == 'OPTIONS':
+            start_response('200 OK', [
+                ('Access-Control-Allow-Origin', '*'),
+                ('Access-Control-Allow-Methods', 'POST, GET, OPTIONS'),
+                ('Access-Control-Allow-Headers', 'Content-Type, SOAPAction'),
+            ])
+            return []
+
+        def custom_start_response(status, headers, exc_info=None):
+            headers.append(('Access-Control-Allow-Origin', '*'))
+            return start_response(status, headers, exc_info)
+
+        return self.app(environ, custom_start_response)
+
 wsgi_application = WsgiApplication(application)
+wsgi_application = CORSMiddleware(wsgi_application)
 
 if __name__ == '__main__':
     from wsgiref.simple_server import make_server

@@ -18,6 +18,15 @@ public class CursoService {
         return cursoRepository.findAll();
     }
 
+    public List<Curso> searchCursos(String nombre, java.time.LocalDate fechaInicio) {
+        if (nombre != null && !nombre.isEmpty()) {
+            return cursoRepository.findByNombreContaining(nombre);
+        } else if (fechaInicio != null) {
+            return cursoRepository.findByFechaInicio(fechaInicio);
+        }
+        return cursoRepository.findAll();
+    }
+
     public Optional<Curso> getCursoById(Long id) {
         return cursoRepository.findById(id);
     }

@@ -1,0 +1,5 @@
+com/uav/restapi/RestApiApplication.class
+com/uav/restapi/model/Curso.class
+com/uav/restapi/controller/CursoController.class
+com/uav/restapi/repository/CursoRepository.class
+com/uav/restapi/service/CursoService.class

@@ -4,7 +4,7 @@ from sqlalchemy.orm import sessionmaker
 import os
 
 # Use environment variable for DB URL or default to Railway
-DATABASE_URL = os.getenv("DATABASE_URL", "mysql+mysqlconnector://root:ZiJoyzbknFpBBflJxUcQnPLWpJlYRhNY@yamanote.proxy.rlwy.net:37840/railway")
+DATABASE_URL = os.getenv("DATABASE_URL", "mysql+mysqlconnector://root:ofdnzaYpYOuabsLpbwtyaLfLRqkiKdhi@switchyard.proxy.rlwy.net:18816/railway")
 
 engine = create_engine(DATABASE_URL)
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
